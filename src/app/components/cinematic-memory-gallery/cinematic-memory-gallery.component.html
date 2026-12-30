@@ -1,0 +1,111 @@
+<section class="cinematic-gallery" *ngIf="memories.length">
+
+  <!-- Gallery Heading -->
+  <div class="gallery-header">
+
+    <div class="gallery-title">
+
+      <span class="gallery-icon">✧</span>
+
+      <div>
+        <h3>MEMORY ARCHIVE</h3>
+        <p>EVERY FRAME HAS A STORY</p>
+      </div>
+
+    </div>
+
+    <div class="gallery-actions">
+
+      <span class="memory-count">
+        {{ memories.length }} MEMORIES
+      </span>
+
+      <button
+        type="button"
+        class="gallery-arrow"
+        (click)="scrollGallery('left')"
+        aria-label="Previous memories"
+      >
+        ‹
+      </button>
+
+      <button
+        type="button"
+        class="gallery-arrow"
+        (click)="scrollGallery('right')"
+        aria-label="Next memories"
+      >
+        ›
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- Horizontal Gallery -->
+  <div
+    class="gallery-track"
+    #galleryTrack
+  >
+
+    <button
+      type="button"
+      class="memory-card"
+      *ngFor="let memory of memories; let i = index; trackBy: trackByMemory"
+      [class.active]="activeMemoryId === memory.id"
+      [attr.aria-pressed]="activeMemoryId === memory.id"
+      (click)="selectMemory(memory)"
+      [attr.aria-label]="'Open ' + memory.title"
+    >
+
+      <div class="memory-photo">
+
+        <img
+          [src]="memory.image"
+          [alt]="memory.title"
+          loading="lazy"
+        />
+
+        <div class="photo-overlay"></div>
+
+        <span class="memory-number">
+          {{ (i + 1).toString().padStart(2, '0') }}
+        </span>
+
+        <span class="active-memory-icon" *ngIf="activeMemoryId === memory.id">
+          ✦
+        </span>
+
+      </div>
+
+      <div class="memory-card-info">
+
+        <span class="memory-card-title">
+          {{ memory.title }}
+        </span>
+
+        <span class="memory-card-subtitle">
+          {{ memory.subtitle }}
+        </span>
+
+      </div>
+
+    </button>
+
+  </div>
+
+  <!-- Bottom Indicator -->
+  <div class="gallery-footer">
+
+    <span>SELECT A MEMORY TO EXPLORE</span>
+
+    <div class="gallery-line">
+      <span></span>
+    </div>
+
+    <span>SCROLL TO DISCOVER →</span>
+
+  </div>
+
+</section>

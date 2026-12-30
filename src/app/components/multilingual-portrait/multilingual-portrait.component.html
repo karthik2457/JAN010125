@@ -1,0 +1,57 @@
+
+<section class="portrait-section">
+  <div class="portrait-heading">
+    <span class="eyebrow">A WORLD OF WISHES</span>
+
+    <h2>{{ portraitTitle }}</h2>
+
+    <p>
+      One beautiful face, recreated with New Year wishes
+      from around the world.
+    </p>
+  </div>
+
+  <div class="portrait-frame">
+
+    <div class="loading-state" *ngIf="isLoading">
+      <div class="loader"></div>
+      <p>Creating your multilingual portrait...</p>
+    </div>
+
+    <div class="error-state" *ngIf="imageError">
+      <p>We couldn't load the reference image.</p>
+      <button type="button" (click)="retry()">
+        Try Again
+      </button>
+      <small>
+        Check that the image exists at {{ imageSrc }}.
+      </small>
+    </div>
+
+    <canvas
+      #portraitCanvas
+      [class.visible]="isReady"
+      aria-label="Portrait made from multilingual New Year greetings">
+    </canvas>
+
+  </div>
+
+  <div class="portrait-footer" *ngIf="isReady">
+    <div class="language-count">
+      <strong>60</strong>
+      <span>Greeting entries</span>
+    </div>
+
+    <div class="footer-message">
+      Made with wishes from around the world
+    </div>
+
+    <button
+      class="download-button"
+      type="button"
+      (click)="downloadPortrait()">
+      <span>↓</span>
+      Download Portrait
+    </button>
+  </div>
+</section>

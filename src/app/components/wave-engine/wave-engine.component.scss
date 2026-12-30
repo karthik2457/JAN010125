@@ -1,0 +1,9 @@
+.jarvis-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at center, #140f08 0%, #05070c 60%, #020306 100%);
+}

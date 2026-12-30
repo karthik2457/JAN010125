@@ -1,0 +1,361 @@
+<div class="vault-page">
+  <div class="star-layer"></div>
+  <div class="ambient ambient-left"></div>
+  <div class="ambient ambient-right"></div>
+
+  <main class="vault-main">
+
+    <!-- Top navigation -->
+    <header class="vault-header">
+      <div class="brand">
+        <div class="brand-logo">✧</div>
+        <div>
+          <div class="brand-title">OUR LITTLE UNIVERSE</div>
+          <div class="brand-subtitle">PERSONAL MEMORY VAULT</div>
+        </div>
+      </div>
+
+      <div class="year-label">2026 <span>✦</span> 2027</div>
+    </header>
+
+    <!-- Main celebration card -->
+    <section class="celebration-card">
+
+      <div class="hero-content">
+        <div class="eyebrow">
+          <span class="live-dot"></span>
+          A NEW CHAPTER BEGINS
+        </div>
+
+        <h1>
+          Happy New Year,
+          <span>Manju.</span>
+        </h1>
+
+        <p class="hero-message">
+          From January 1st at 12:00 to all the moments in between.
+          Some memories deserve a place beyond time.
+        </p>
+
+        <!-- Animated orbital centerpiece -->
+        <div class="universe">
+          <div class="universe-line"></div>
+
+          <div class="orbit">
+            <div class="orbit-ring ring-a"></div>
+            <div class="orbit-ring ring-b"></div>
+            <div class="orbit-ring ring-c"></div>
+            <div class="orbit-core">✧</div>
+            <span class="orbit-star"></span>
+          </div>
+
+          <div class="universe-line"></div>
+        </div>
+
+        <div class="universe-caption">
+          A LITTLE UNIVERSE OF MEMORIES
+        </div>
+      </div>
+
+      <!-- Time capsule launcher -->
+      <section class="capsule-launcher">
+        <div class="launcher-decoration">
+          <div class="launcher-orbit"></div>
+          <span>✧</span>
+        </div>
+
+        <div class="launcher-copy">
+          <div class="section-label">A PLACE BEYOND TIME</div>
+          <h2>Your memories deserve their own universe.</h2>
+          <p>
+            Save little thoughts, favourite songs, photographs
+            and moments you never want to forget.
+          </p>
+
+          <div class="launcher-meta">
+            <span>✦ {{ capsuleItems.length }} memories saved</span>
+            <span>✦ Always yours</span>
+          </div>
+        </div>
+
+        <button class="open-capsule" (click)="openCapsule()">
+          <span>Open Time Capsule</span>
+          <span class="arrow">↗</span>
+        </button>
+      </section>
+
+      <footer class="vault-footer">
+        <span>MADE OF MOMENTS, KEPT FOREVER</span>
+        <span>WITH WARMTH ✦</span>
+      </footer>
+
+    </section>
+  </main>
+</div>
+
+<!-- TIME CAPSULE MODAL -->
+<div class="capsule-backdrop" *ngIf="isCapsuleOpen" (click)="closeCapsule()">
+
+  <section class="capsule-modal" role="dialog" aria-modal="true" aria-label="Our Time Capsule"
+    (click)="$event.stopPropagation()">
+
+    <!-- Modal header -->
+    <header class="modal-header">
+      <div class="modal-brand">
+        <div class="modal-logo">✧</div>
+        <div>
+          <div class="section-label">PERSONAL MEMORY VAULT</div>
+          <h2>Our Time Capsule</h2>
+          <p>Every little moment, kept forever.</p>
+        </div>
+      </div>
+
+      <button class="close-button" aria-label="Close time capsule" (click)="closeCapsule()">
+        ×
+      </button>
+    </header>
+
+    <!-- Sealed state -->
+    <section class="sealed-state" *ngIf="isSealed">
+      <div class="sealed-icon">🔒</div>
+      <div class="section-label">A MEMORY PRESERVED</div>
+      <h3 *ngIf="!isLegacySealed && !capsuleLoadError">Your capsule is sealed.</h3>
+      <h3 *ngIf="isLegacySealed">Protect your capsule with a key.</h3>
+      <h3 *ngIf="capsuleLoadError">Your capsule could not be read.</h3>
+      <p *ngIf="isLegacySealed">
+        This capsule was sealed before key protection was added. Create a key now to encrypt and open it.
+      </p>
+      <p *ngIf="!isLegacySealed && !capsuleLoadError">
+        {{ capsuleItemCount }} memories are encrypted and safely stored.
+        Enter your key whenever you want to open the capsule.
+      </p>
+      <p *ngIf="capsuleLoadError" role="alert">{{ capsuleLoadError }}</p>
+      <button class="gold-button" *ngIf="!keyDialogMode && !capsuleLoadError"
+        [disabled]="isProcessingKey" (click)="beginUnlock()">
+        {{ isLegacySealed ? 'Set a Capsule Key ↗' : 'Unlock Capsule ↗' }}
+      </button>
+    </section>
+
+    <form class="capsule-key-form" *ngIf="keyDialogMode" (ngSubmit)="submitCapsuleKey()">
+      <div class="section-label">
+        {{ keyDialogMode === 'create' ? 'CREATE YOUR CAPSULE KEY' : 'UNLOCK YOUR CAPSULE' }}
+      </div>
+      <h3>
+        {{ keyDialogMode === 'create'
+          ? (isLegacySealed ? 'Set a key to encrypt your memories' : 'Choose a key to seal your memories')
+          : 'Enter your capsule key' }}
+      </h3>
+      <p *ngIf="keyDialogMode === 'create'">
+        Use at least 8 characters. Your key is never saved; if you forget it, the encrypted memories cannot be recovered.
+      </p>
+      <label for="capsule-password">Key</label>
+      <input id="capsule-password" class="premium-input" type="password"
+        [attr.autocomplete]="keyDialogMode === 'create' ? 'new-password' : 'current-password'"
+        name="capsulePassword" [(ngModel)]="capsulePassword" required />
+      <div *ngIf="keyDialogMode === 'create'">
+        <label for="capsule-password-confirm">Confirm key</label>
+        <input id="capsule-password-confirm" class="premium-input" type="password"
+          autocomplete="new-password" name="confirmCapsulePassword"
+          [(ngModel)]="confirmCapsulePassword" required />
+      </div>
+      <p class="capsule-key-error" *ngIf="keyError" role="alert">{{ keyError }}</p>
+      <div class="capsule-key-actions">
+        <button class="gold-button" type="submit" [disabled]="isProcessingKey">
+          {{ isProcessingKey
+            ? 'Please wait…'
+            : (keyDialogMode === 'create'
+              ? (isLegacySealed ? 'Encrypt & Open' : 'Encrypt & Seal')
+              : 'Unlock Capsule') }}
+        </button>
+        <button class="outline-button" type="button" [disabled]="isProcessingKey" (click)="cancelKeyEntry()">
+          Cancel
+        </button>
+      </div>
+    </form>
+
+    <!-- Main capsule content -->
+    <ng-container *ngIf="!isSealed && !keyDialogMode">
+
+      <div class="collection-heading">
+        <div>
+          <div class="section-label">PRESERVED MOMENTS</div>
+          <h3>Your Memory Collection</h3>
+          <p>A little space for things worth remembering.</p>
+        </div>
+
+        <div class="modal-controls">
+          <button class="outline-button" (click)="toggleAudio()">
+            {{ isPlaying ? 'Ⅱ Pause Music' : '▶ Play Music' }}
+          </button>
+          <button class="outline-button" (click)="restart()">
+            ↻ Replay
+          </button>
+        </div>
+      </div>
+
+      <!-- Status bar -->
+      <div class="capsule-status">
+        <div class="status-symbol">✧</div>
+        <div class="status-description">
+          <span>YOUR CAPSULE</span>
+          <strong>Open for new memories</strong>
+        </div>
+        <div class="item-counter">
+          <strong>{{ capsuleItems.length }}</strong>
+          <span>ITEMS SAVED</span>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <nav class="capsule-tabs">
+        <button [class.active]="activeTab === 'note'" (click)="activeTab = 'note'">
+          <span>✎</span> Notes & Goals
+        </button>
+
+        <button [class.active]="activeTab === 'song'" (click)="activeTab = 'song'">
+          <span>♫</span> Soundtrack
+        </button>
+
+        <button [class.active]="activeTab === 'image'" (click)="activeTab = 'image'">
+          <span>▧</span> Memories
+        </button>
+      </nav>
+
+      <!-- Notes -->
+      <section class="editor-card" *ngIf="activeTab === 'note'">
+        <div class="editor-heading">
+          <div>
+            <div class="section-label">YOUR THOUGHTS</div>
+            <h4>Letters to the future</h4>
+          </div>
+          <span class="editor-icon">✎</span>
+        </div>
+
+        <textarea class="premium-input" rows="3" maxlength="2000"
+          placeholder="Write a little thought, a beautiful memory, or a goal for the future..." [(ngModel)]="noteText">
+        </textarea>
+
+        <div class="editor-footer">
+          <span>Every little thought matters. ✨</span>
+          <button class="gold-button" [disabled]="!noteText.trim()" (click)="addNote()">
+            Save Note ↗
+          </button>
+        </div>
+      </section>
+
+      <!-- Songs -->
+      <section class="editor-card" *ngIf="activeTab === 'song'">
+        <div class="editor-heading">
+          <div>
+            <div class="section-label">YOUR SOUNDTRACK</div>
+            <h4>Songs that hold memories</h4>
+          </div>
+          <span class="editor-icon">♫</span>
+        </div>
+
+        <div class="song-input-row">
+          <span class="song-symbol">♫</span>
+          <input class="premium-input" type="text" maxlength="180" placeholder="Enter a song name or artist..."
+            [(ngModel)]="songTitle" (keyup.enter)="addSong()" />
+        </div>
+
+        <div class="editor-footer">
+          <span>Keep the songs that mean something.</span>
+          <button class="gold-button" [disabled]="!songTitle.trim()" (click)="addSong()">
+            Add Song ↗
+          </button>
+        </div>
+      </section>
+
+      <!-- Images -->
+      <section class="editor-card" *ngIf="activeTab === 'image'">
+        <div class="editor-heading">
+          <div>
+            <div class="section-label">YOUR PHOTOGRAPHS</div>
+            <h4>Moments worth keeping</h4>
+          </div>
+          <span class="editor-icon">▧</span>
+        </div>
+
+        <label class="upload-zone">
+          <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onImageSelected($event)" />
+
+          <span class="upload-symbol">＋</span>
+          <strong>Choose a photograph</strong>
+          <small>JPG, PNG or WebP · Maximum 1.5 MB</small>
+        </label>
+
+        <div class="image-preview" *ngIf="selectedImageData">
+          <img [src]="selectedImageData" alt="Selected memory preview" />
+          <div>
+            <strong>{{ selectedImageName }}</strong>
+            <small>Ready to preserve</small>
+          </div>
+          <button class="gold-button" (click)="addImage()">
+            Save Image ↗
+          </button>
+        </div>
+      </section>
+
+      <!-- Saved items -->
+      <section class="saved-section">
+        <div class="saved-heading">
+          <div>
+            <div class="section-label">YOUR COLLECTION</div>
+            <h4>Saved memories</h4>
+          </div>
+          <span class="saved-count">{{ capsuleItems.length }} SAVED</span>
+        </div>
+
+        <div class="empty-state" *ngIf="capsuleItems.length === 0">
+          <span>✧</span>
+          <h4>Your story starts here.</h4>
+          <p>Add your first note, song or photograph.</p>
+        </div>
+
+        <div class="memory-grid" *ngIf="capsuleItems.length > 0">
+          <article class="memory-item" *ngFor="let item of capsuleItems">
+
+            <img *ngIf="item.type === 'image'" class="memory-thumbnail" [src]="item.content" alt="Saved memory" />
+
+            <div class="memory-icon" *ngIf="item.type === 'note'">✎</div>
+            <div class="memory-icon" *ngIf="item.type === 'song'">♫</div>
+
+            <div class="memory-info">
+              <span>{{ item.type | uppercase }}</span>
+              <p>
+                {{ item.type === 'image' ? item.label : item.content }}
+              </p>
+              <small>{{ item.createdAt }}</small>
+            </div>
+
+            <button class="delete-button" aria-label="Delete memory" (click)="removeItem(item.id)">
+              ×
+            </button>
+          </article>
+        </div>
+      </section>
+      <app-multilingual-portrait [imageSrc]="manjuPortrait" portraitTitle="A Thousand Wishes, One Manju">
+      </app-multilingual-portrait>
+
+      <!-- Seal capsule -->
+      <footer class="capsule-footer">
+        <div>
+          <strong>Keep these moments safe.</strong>
+          <p>You can seal your collection whenever you're ready.</p>
+        </div>
+
+        <button class="seal-button" [disabled]="capsuleItems.length === 0 || isProcessingKey" (click)="beginSeal()">
+          🔒 Seal Time Capsule
+        </button>
+      </footer>
+
+    </ng-container>
+
+    <footer class="modal-footer">
+      <span>OUR LITTLE UNIVERSE</span>
+      <span>EVERY MOMENT MATTERS ✦</span>
+    </footer>
+
+  </section>
+</div>

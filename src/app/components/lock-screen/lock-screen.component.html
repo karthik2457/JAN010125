@@ -1,0 +1,52 @@
+<div class="lock-wrapper">
+  <div
+    class="lock-card"
+    [class.breach-alert]="accessDenied || isLockedOut"
+    [class.decrypt-active]="isDecrypting"
+  >
+    <div class="lock-header">
+      <span
+        class="status-dot"
+        [class.dot-danger]="accessDenied || isLockedOut"
+        [class.dot-ok]="isDecrypting"
+      ></span>
+      <span>
+        {{ isLockedOut ? 'SYS.LOCK // TERMINAL FROZEN' : isDecrypting ? 'SYS.LOCK // ACCESS GRANTED' : 'SYS.LOCK // AUTH REQUIRED' }}
+      </span>
+    </div>
+
+    <h2 class="lock-title" [class.title-glitch]="accessDenied || isLockedOut">
+      {{ isDecrypting ? 'DECRYPTING...' : displayTitle }}
+    </h2>
+    <p class="lock-sub">ENCRYPTED STREAM :: 2026 &rarr; 2027</p>
+
+    <!-- Password input row -->
+    <div class="input-row" *ngIf="!isDecrypting">
+      <input
+        type="password"
+        [(ngModel)]="enteredPassword"
+        [disabled]="isLockedOut"
+        placeholder="> _ _ _ _"
+        autocomplete="off"
+        (keydown)="onKeyInput()"
+        (keyup.enter)="unlock()"
+      />
+      <button type="button" [disabled]="isLockedOut" (click)="unlock()">
+        {{ isLockedOut ? 'LOCKED' : 'DECRYPT' }}
+      </button>
+    </div>
+
+    <!-- Decrypting progress bar on unlock -->
+    <div class="decrypt-box" *ngIf="isDecrypting">
+      <span>DECRYPTING [{{ decryptBar }}] {{ decryptPercent }}%</span>
+    </div>
+
+    <!-- Error / breach / lockout telemetry -->
+    <p class="terminal-error" *ngIf="accessDenied || isLockedOut">
+      {{ isLockedOut ? 'LOCKOUT ACTIVE // RETRY IN 00:' + (lockoutRemaining < 10 ? '0' + lockoutRemaining : lockoutRemaining) : errorMessage }}
+    </p>
+    <p class="trace-log" *ngIf="traceLog && (accessDenied || isLockedOut)">
+      {{ traceLog }}
+    </p>
+  </div>
+</div>

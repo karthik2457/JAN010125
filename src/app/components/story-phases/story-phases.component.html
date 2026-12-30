@@ -1,0 +1,254 @@
+<!-- THREE.JS BACKGROUND -->
+<app-memory-universe></app-memory-universe>
+
+<!-- CINEMATIC MEMORY GALLERY -->
+<app-cinematic-memory-gallery [memories]="galleryMemories" [activeMemoryId]="activeGalleryMemoryId"
+  (memorySelected)="onGalleryMemorySelected($event)"></app-cinematic-memory-gallery>
+
+<div class="jarvis-wrapper">
+
+  <!-- Main Karthik chat interface -->
+  <section class="jarvis-card" *ngIf="!isMinimized">
+
+    <!-- Decorative HUD corners -->
+    <span class="hud-corner top-left"></span>
+    <span class="hud-corner top-right"></span>
+    <span class="hud-corner bottom-left"></span>
+    <span class="hud-corner bottom-right"></span>
+
+    <!-- HEADER -->
+    <header class="jarvis-header">
+
+      <div class="user-profile">
+
+        <div class="avatar-orbit">
+          <div class="avatar-inner">M</div>
+          <span class="orbit-dot"></span>
+        </div>
+
+        <div class="user-details">
+          <div class="user-title">
+            {{ headerName }}
+            <span class="verified-icon">✦</span>
+          </div>
+
+          <div class="user-status">
+            <span class="status-indicator"></span>
+            {{ isTyping ? 'Karthik is typing...' : headerStatus }}
+          </div>
+        </div>
+
+      </div>
+
+      <div class="header-controls">
+
+        <div class="connection-status">
+          <span class="connection-dot"></span>
+          CONNECTED
+        </div>
+
+        <button type="button" class="control-button minimize-button" (click)="toggleMinimize()" title="Minimize">
+          −
+        </button>
+
+        <button type="button" class="next-header-button" (click)="continueToNextPhase()">
+          NEXT <span>↗</span>
+        </button>
+
+      </div>
+
+    </header>
+
+
+    <!-- MEMORY PROGRESS -->
+    <div class="memory-progress">
+
+      <div class="progress-heading">
+        <span>MEMORY ARCHIVE</span>
+        <span>{{ currentPhaseLabel }}</span>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-light"></div>
+      </div>
+
+    </div>
+
+
+    <!-- CHAT BODY -->
+    <div class="jarvis-chat-body" #chatBody>
+
+      <div class="date-divider">
+        <span></span>
+        <p>THE MEMORY TIMELINE</p>
+        <span></span>
+      </div>
+
+
+      <!-- CHAT MESSAGES -->
+      <div class="message-row" *ngFor="let msg of messages; let i = index" [class.outgoing]="msg.sender === 'manju'"
+        [class.incoming]="msg.sender === 'karthik'">
+
+        <!-- Karthik avatar -->
+        <div class="message-avatar" *ngIf="msg.sender === 'karthik'">
+          <span>K</span>
+        </div>
+
+
+        <div class="message-content">
+
+          <div class="message-sender">
+            {{ msg.sender === 'karthik' ? 'KARTHIK' : 'MANJU' }}
+            <span *ngIf="msg.sender === 'karthik'">✦</span>
+          </div>
+
+
+          <div class="message-bubble-wrap" (dblclick)="toggleLike(msg)" title="Double-click to like">
+
+            <div class="message-bubble">
+
+              <!-- MEMORY IMAGE -->
+              <div class="memory-image-frame" *ngIf="msg.image">
+
+                <img class="message-image" *ngIf="msg.image" [src]="msg.image" [alt]="'Memory ' + msg.id" loading="lazy" decoding="async"
+                  width="420" height="300" />
+
+                <div class="image-overlay">
+                  <span>MEMORY ARCHIVE</span>
+                  <span>✧</span>
+                </div>
+
+              </div>
+
+              <p>{{ msg.text }}</p>
+
+            </div>
+
+            <span class="message-heart" *ngIf="msg.liked">
+              ❤️
+            </span>
+
+          </div>
+
+
+          <div class="message-information">
+            <span>{{ msg.time }}</span>
+
+            <span class="seen-status" *ngIf="isLastOutgoingSeen(i)">
+              • Seen
+            </span>
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- TYPING INDICATOR -->
+      <div class="message-row incoming" *ngIf="isTyping">
+
+        <div class="message-avatar">
+          <span>K</span>
+        </div>
+
+        <div class="message-content">
+
+          <div class="message-sender">KARTHIK</div>
+
+          <div class="typing-indicator">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- QUICK REPLY -->
+    <div class="quick-reply-area" *ngIf="currentHint && !isTyping">
+
+      <div class="quick-reply-label">
+        <span>✦</span> SUGGESTED RESPONSE
+      </div>
+
+      <button type="button" class="quick-reply-button" (click)="useSuggestedAnswer()">
+        {{ currentHint }}
+        <span>↗</span>
+      </button>
+
+    </div>
+
+
+    <!-- STORY PROGRESSION -->
+    <div class="story-controls">
+
+      <button *ngIf="hasMoreStory" type="button" class="memory-next-button" [disabled]="isTyping"
+        (click)="nextMessage()">
+
+        <span class="button-icon">✧</span>
+
+        {{ isTyping ? 'RECEIVING MEMORY...' : 'DISCOVER NEXT MEMORY' }}
+
+        <span class="button-arrow">→</span>
+
+      </button>
+
+
+      <button *ngIf="!hasMoreStory" type="button" class="memory-next-button celebration-button"
+        (click)="continueToNextPhase()">
+
+        {{ nextPhaseLabel }}
+
+        <span>→</span>
+
+      </button>
+
+    </div>
+
+
+    <!-- MESSAGE INPUT -->
+    <footer class="jarvis-footer">
+
+      <div class="input-container">
+
+        <span class="input-icon">⌘</span>
+
+        <input type="text" [(ngModel)]="draftText" placeholder="Write a memory..." autocomplete="off"
+          (keyup.enter)="sendMessage()" />
+
+        <button type="button" class="send-button" [disabled]="!draftText.trim()" (click)="sendMessage()"
+          title="Send message">
+          <span>➤</span>
+        </button>
+
+      </div>
+
+      <div class="footer-caption">
+        <span>KARTHIK MEMORY SYSTEM</span>
+        <span>END-TO-END EXPERIENCE ✦</span>
+      </div>
+
+    </footer>
+
+  </section>
+
+
+  <!-- MINIMIZED CHAT -->
+  <button *ngIf="isMinimized" type="button" class="jarvis-restore-button" (click)="toggleMinimize()">
+
+    <div class="restore-avatar">M</div>
+
+    <div class="restore-details">
+      <span>{{ headerName }}</span>
+      <small>MEMORY SYSTEM ACTIVE</small>
+    </div>
+
+    <span class="restore-indicator"></span>
+
+  </button>
+
+</div>

@@ -143,7 +143,7 @@ export class AudioService {
       return 0;
     }
 
-    this.analyser.getByteFrequencyData(this.dataArray as Uint8Array<ArrayBuffer>);
+    this.analyser.getByteFrequencyData(this.dataArray as Uint8Array);
 
     let sum = 0;
     const sampleSize = Math.min(32, this.dataArray.length);

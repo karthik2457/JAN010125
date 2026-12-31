@@ -24,6 +24,7 @@ module.exports = async function handler(req, res) {
       },
       body: JSON.stringify({
         text,
+        voice_id: 'u7wybybi8x',
         language: 'auto',
         output_format: 'mp3'
       })

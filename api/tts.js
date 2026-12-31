@@ -11,7 +11,7 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Missing text in request body' });
   }
 
-  const voiceId = '4XvBGCPMXWyVQa75dbZg';
+  const voiceId = 'FGY2WhTYpPnrIDTdsKH5';
   const apiKey = process.env.ELEVENLABS_API_KEY;
 
   if (!apiKey) {

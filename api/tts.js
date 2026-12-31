@@ -16,8 +16,8 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-   // NEW (official Sonex Labs endpoint)
-const response = await fetch('https://api.sonexlabs.com/v1/speech', {
+    // NEW (official Sonex Labs endpoint)
+    const response = await fetch('https://api.sonexlabs.com/v1/speech', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${apiKey}`,

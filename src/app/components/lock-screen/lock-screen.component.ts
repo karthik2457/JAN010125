@@ -13,7 +13,7 @@ export class LockScreenComponent {
   private audioService = inject(AudioService);
   
 
-  private readonly SECRET_PASSKEY = '2027'; // <-- change to your password
+  private readonly SECRET_PASSKEY = 'BINGO010125'; // <-- change to your password
   private readonly MAX_ATTEMPTS = 3;
   private readonly LOCKOUT_SECONDS = 10;
   private readonly DEFAULT_TITLE = 'ENTER PASSKEY';

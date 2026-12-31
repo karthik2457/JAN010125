@@ -62,7 +62,7 @@ export class StoryPhasesComponent implements AfterViewInit, OnDestroy {
   // UI STATE
   // --------------------------------------------------
 
-  headerName = 'MANJU // 2027';
+  headerName = 'MANJU NAMANA // BINGO';
   headerStatus = 'A journey worth remembering';
 
   isTyping = false;

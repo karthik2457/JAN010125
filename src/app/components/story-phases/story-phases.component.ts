@@ -123,7 +123,7 @@ export class StoryPhasesComponent implements  OnDestroy {
       {
         id: 101,
         sender: 'karthik',
-        text: 'Memory 01: పాత అంబాసిడర్ కారు బానెట్ మీద కూర్చున్న చిట్టి పాప! ఇంతకీ, ఈ పాపను కారుకు అందం కోసం పెట్టారా? లేక అప్పటికే ఆ కారుకు ఆమే ఓనర్ అయిపోయిందా?',
+        text: 'Memory 01: పాత అంబాసిడర్ కారు బానెట్ మీద కూర్చున్న చిట్టి పాప! ఇంతకీ, ఈ పాపను కారుకు అందం కోసం పెట్టారా? లేక అప్పటికే ఆ కారుకు ఆమే ఓనర్ అయిపోయిందా? ',
         time: '11:50 PM',
         image: 'assets/memories/childhood-car.jpg',
         suggestedAnswer: 'Definitely owner vibes from Day 1! 😎'

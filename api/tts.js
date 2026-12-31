@@ -16,7 +16,6 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    // NEW (official Sonex Labs endpoint)
     const response = await fetch('https://api.sonexlabs.com/v1/speech', {
       method: 'POST',
       headers: {
@@ -25,13 +24,14 @@ module.exports = async function handler(req, res) {
       },
       body: JSON.stringify({
         text,
+        language: 'auto',
         output_format: 'mp3'
       })
     });
 
     if (!response.ok) {
       const errorText = await response.text();
-      return res.status(response.status).json({ error: 'TTS provider error', details: errorText });
+      return res.status(response.status).json({ error: 'Sonex Labs error', details: errorText });
     }
 
     const audioBuffer = Buffer.from(await response.arrayBuffer());

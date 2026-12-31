@@ -1,5 +1,5 @@
 
-import { Component, OnInit, OnDestroy, inject,  } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, } from '@angular/core';
 import { JourneyStateService } from 'src/app/services/journey-state.service';
 import { AudioService } from 'src/app/services/audio.service';
 
@@ -32,7 +32,11 @@ export class CelebrationComponent implements OnInit, OnDestroy {
   private audioService = inject(AudioService);
   manjuPortrait = 'assets/memories/college-roses.png';
 
-  isPlaying = true;
+  private startCelebrationMusic(): void {
+    void this.toggleAudio();
+  }
+
+  isPlaying = false;
   isCapsuleOpen = false;
   isSealed = false;
   isLegacySealed = false;
@@ -62,9 +66,10 @@ export class CelebrationComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadCapsule();
+    this.startCelebrationMusic();
   }
-
   ngOnDestroy(): void {
+    this.audioService.pause();
     document.body.classList.remove('capsule-open');
   }
 
@@ -90,8 +95,13 @@ export class CelebrationComponent implements OnInit, OnDestroy {
     document.body.classList.remove('capsule-open');
   }
 
-  toggleAudio(): void {
-    this.isPlaying = this.audioService.togglePlay();
+  async toggleAudio(): Promise<void> {
+    try {
+      this.isPlaying = await this.audioService.togglePlay();
+    } catch (error) {
+      this.isPlaying = false;
+      console.warn('Celebration music could not be played:', error);
+    }
   }
 
   addNote(): void {
@@ -539,6 +549,6 @@ export class CelebrationComponent implements OnInit, OnDestroy {
       new CustomEvent('jarvis-pulse', {
         detail: { color }
       })
-    );
+    );  
   }
 }

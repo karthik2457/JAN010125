@@ -26,7 +26,14 @@ export class AudioService {
    * Plays background ambient music.
    */
   async play(): Promise<void> {
-      this.isPlaying = false;
+    if (!this.audioElement) {
+      this.audioElement = new Audio('assets/memories/awara.mp3');
+      this.audioElement.loop = true;
+      this.audioElement.preload = 'auto';
+    }
+
+    await this.audioElement.play();
+    this.isPlaying = true;
   }
 
   /**
@@ -40,11 +47,11 @@ export class AudioService {
   /**
    * Toggles background ambient music on/off.
    */
-  togglePlay(): boolean {
+  async togglePlay(): Promise<boolean> {
     if (this.isPlaying) {
       this.pause();
     } else {
-      this.play();
+      await this.play();
     }
     return this.isPlaying;
   }
